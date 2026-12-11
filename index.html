@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2,4 m Parabolik Tekne — 9.9 HP Motor, Kürek, Güvenlik Ekipmanı ve Dalga 3B Simülasyonu (v3)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --ok: #10b981;
+    --wood: #d97706;
+    --safety: #f97316;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  header h1 { font-size: 1.18rem; font-weight: 700; color: var(--accent); }
+  header p { font-size: 0.82rem; color: var(--muted); }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 365px 1fr;
+    flex: 1;
+  }
+  @media (max-width: 960px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .controls {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 1.1rem;
+    overflow-y: auto;
+    max-height: calc(100vh - 64px);
+  }
+  @media (max-width: 960px) {
+    .controls { max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+  }
+  .section-title {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin: 0.9rem 0 0.45rem;
+    font-weight: 700;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .control-group {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .control-group:last-child { border-bottom: none; }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.83rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .val-badge {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .sub-note {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    margin-top: 0.38rem;
+    cursor: pointer;
+  }
+  .btn-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+  }
+  button {
+    flex: 1;
+    background: #0284c7;
+    color: #fff;
+    border: none;
+    padding: 0.46rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.secondary { background: #334155; }
+  button.active-green { background: var(--ok); color: #052e16; }
+  button:hover { opacity: 0.92; }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .canvas-container {
+    position: relative;
+    width: 100%;
+    height: 540px;
+    background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  .hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 0.95rem;
+    font-size: 0.78rem;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+    max-width: 420px;
+  }
+  .hud div { margin-bottom: 0.22rem; }
+  .legend {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(15, 23, 42, 0.86);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.74rem;
+    pointer-events: none;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .legend-item:last-child { margin-bottom: 0; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .hud-hint {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    background: rgba(15, 23, 42, 0.78);
+    padding: 4px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .status-ok { color: var(--ok); font-weight: 700; }
+  .status-warn { color: var(--warn); font-weight: 700; }
+  .status-danger { color: var(--danger); font-weight: 700; }
+  .docs {
+    padding: 1.5rem 2rem;
+    max-width: 1100px;
+  }
+  .docs h2 {
+    font-size: 1.12rem;
+    color: var(--accent);
+    margin: 1.35rem 0 0.55rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.3rem;
+  }
+  .docs h2:first-child { margin-top: 0; }
+  .docs p, .docs li {
+    font-size: 0.89rem;
+    color: #cbd5e1;
+    margin-bottom: 0.45rem;
+  }
+  .docs ul { padding-left: 1.25rem; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0 1.25rem;
+    font-size: 0.84rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.52rem 0.75rem;
+    text-align: left;
+  }
+  th { background: var(--panel); color: var(--accent); }
+  @media print {
+    body { background: #fff; color: #000; }
+    .controls, .hud-hint, button { display: none !important; }
+    .main-grid { display: block; }
+    .canvas-container { height: 400px; border: 1px solid #ccc; background: #f8fafc; }
+    .hud, .legend { background: rgba(255,255,255,0.92); color: #000; border-color: #ccc; }
+    .docs h2 { color: #0369a1; border-color: #ccc; }
+    .docs p, .docs li { color: #1e293b; }
+    th { background: #e2e8f0; color: #000; }
+    td, th { border-color: #cbd5e1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>2,4 m Parabolik Tekne — 9.9 HP Motor, Kürek, Güvenlik Ekipmanı &amp; 3B Simülasyon (v3)</h1>
+    <p>Dikey Kıç • 48,19° Pruva • 27,32° En Kesit • 60 mm Kabuk • Farş • Dalga &amp; Sintine • 9.9 HP İtki</p>
+  </div>
+  <div class="btn-row" style="margin-top:0;">
+    <button onclick="resetParams()" class="secondary">Varsayılana Sıfırla</button>
+    <button onclick="window.print()">Yazdır / PDF Kaydet</button>
+  </div>
+</header>
+
+<div class="main-grid">
+  <aside class="controls">
+    <div class="section-title">1. Tahrik: 9.9 HP Motor &amp; Kürek Tertibatı</div>
+    <div class="control-group">
+      <div class="control-header"><span>Motor Gaz Kolu (9.9 HP)</span><span class="val-badge" id="lblThrottle">%0 (Rölanti)</span></div>
+      <input type="range" id="inpThrottle" min="0" max="100" step="5" value="0">
+      <div class="sub-note">Gaz arttıkça hız (knot) yükselir ve kıç trimi (squat) değişir.</div>
+
+      <div class="btn-row">
+        <button id="btnMotor" onclick="toggleMotor()" class="active-green">9.9 HP Motor: TAKILI (+38 kg)</button>
+        <button id="btnOars" onclick="toggleOars()" class="active-green">Kürek Çekme: KAPALI</button>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="chkShowOars" checked> Iskarmoz &amp; Çift Kürek Tertibatını Göster</label>
+    </div>
+
+    <div class="section-title">2. Güvenlik Ekipmanı &amp; Mürettebat Yükü</div>
+    <div class="control-group">
+      <div class="control-header"><span>Yük (Mürettebat + Ekipman)</span><span class="val-badge" id="lblLoad">260 kg</span></div>
+      <input type="range" id="inpLoad" min="60" max="380" step="5" value="260">
+
+      <div class="control-header" style="margin-top:8px;"><span>Can Yeleği Sayısı (SOLAS / CE)</span><span class="val-badge" id="lblVests">3 Adet</span></div>
+      <input type="range" id="inpVests" min="0" max="4" step="1" value="3">
+
+      <label class="checkbox-row"><input type="checkbox" id="chkSafetyGear" checked> Can Yelekleri, At Nalı Simit &amp; Yangın Tüpü</label>
+    </div>
+
+    <div class="section-title">3. Dalga, Farş &amp; Sintine Tahliyesi</div>
+    <div class="control-group">
+      <div class="control-header"><span>Dalga Yüksekliği (H) / Periyodu (T)</span><span class="val-badge" id="lblWave">0.12 m / 2.6 sn</span></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input type="range" id="inpWaveH" min="0" max="0.55" step="0.02" value="0.12" title="Dalga Yüksekliği">
+        <input type="range" id="inpWaveT" min="1.2" max="6.0" step="0.2" value="2.6" title="Dalga Periyodu">
+      </div>
+
+      <div class="control-header" style="margin-top:8px;"><span>Farş Yüksekliği / Sintine Suyu</span><span class="val-badge" id="lblBilge">12 cm / 0.0 L</span></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input type="range" id="inpFarsH" min="6" max="22" step="1" value="12" title="Farş Yüksekliği">
+        <input type="range" id="inpBilge" min="0" max="140" step="2" value="0" title="Sintine Suyu">
+      </div>
+
+      <div class="btn-row">
+        <button id="btnWavePlay" onclick="toggleWave()">Dalga: AÇIK</button>
+        <button id="btnPump" onclick="togglePump()" class="secondary">Sintine Pompası: KAPALI</button>
+      </div>
+    </div>
+
+    <div class="section-title">4. Gövde Geometrisi, Fribord &amp; Kesit</div>
+    <div class="control-group">
+      <div class="control-header"><span>Dikey Borda Eklemesi (Fribord)</span><span class="val-badge" id="lblFreeboard">+18 cm</span></div>
+      <input type="range" id="inpFreeboard" min="0" max="35" step="1" value="18">
+
+      <div class="control-header" style="margin-top:8px;"><span>Statik Trim / Yatış (Heel)</span><span class="val-badge" id="lblAngles">0.0° / 0°</span></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input type="range" id="inpTrim" min="-15" max="15" step="0.5" value="0" title="Trim">
+        <input type="range" id="inpHeel" min="-40" max="40" step="1" value="0" title="Heel">
+      </div>
+
+      <div class="control-header" style="margin-top:8px;"><span>Boyuna Kesit Dilimleme</span><span class="val-badge" id="lblSlice">Tam Gövde</span></div>
+      <input type="range" id="inpSlice" min="0" max="100" step="5" value="0">
+
+      <label class="checkbox-row"><input type="checkbox" id="chkFars" checked> Farş Tahtaları (Taban Izgarası)</label>
+      <label class="checkbox-row"><input type="checkbox" id="chkBulkheads" checked> Yapısal Bölmeler &amp; Oturma Grupları</label>
+      <label class="checkbox-row"><input type="checkbox" id="chkInnerVol" checked> 60 mm Kabuk &amp; İç Hacim Vurgusu</label>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="canvas-container">
+      <canvas id="simCanvas"></canvas>
+      <div class="hud" id="hudBox"></div>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#334155; border:1px solid #94a3b8;"></span> 9.9 HP Kıçtan Takma Motor</div>
+        <div class="legend-item"><span class="swatch" style="background:#eab308;"></span> Çift Kürek &amp; Iskarmoz</div>
+        <div class="legend-item"><span class="swatch" style="background:#f97316;"></span> Can Yelekleri &amp; Can Simidi</div>
+        <div class="legend-item"><span class="swatch" style="background:#d97706;"></span> Farş Tahtaları (Taban)</div>
+        <div class="legend-item"><span class="swatch" style="background:#0ea5e9;"></span> Dış Islak Yüzey &amp; Sintine</div>
+        <div class="legend-item"><span class="swatch" style="background:#fbbf24;"></span> 60 mm Kabuk Kesiti</div>
+      </div>
+      <div class="hud-hint">Fare ile sürükle: 3B Döndür • Tekerlek: Yakınlaştır</div>
+    </div>
+
+    <section class="docs">
+      <h2>1. 9.9 HP Kıçtan Takma Motor, Kürek ve Güvenlik Ekipmanı Yerleşimi</h2>
+      <p>2,40 m tam boy ve 1,20 m genişliğe sahip bu teknede, hem motorlu seyir hem de yedek insan gücüyle (kürek) manevra kabiliyeti için kütle merkezi ve ekipman yerleşimi dengelenmiştir:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Donanım / Ekipman</th>
+            <th>Konum &amp; Kütle</th>
+            <th>Hidrostatik ve Operasyonel Etki</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>9.9 HP Kısa Şaft (15") Motor</strong></td>
+            <td>Dikey kıç aynası merkezi (<em>x = −1,20 m</em>) • ~38 kg</td>
+            <td>Kıç aynasında ek kıç trimi (yaklaşık +2,2° kıç batıklığı) oluşturur. Gaz açıldığında pervane itkisi başı hafifçe kaldırır; bu nedenle dikey kıç aynası ve 18 cm fribord uzatması kıçtan su aşmasını önler.</td>
+          </tr>
+          <tr>
+            <td><strong>Çift Kürek ve Iskarmoz Tertibatı</strong></td>
+            <td>Orta borda küpeşte üstü (<em>x = −0,10 m</em>, <em>y = ±0,60 m</em>) • 2 × 1,85 m</td>
+            <td>Motor arızasında veya sığ sularda yanaşmada birincil yedek tahrik sağlar. Kürek çekme modu açıldığında senkronize kürek hareketi ve ileri itki simüle edilir.</td>
+          </tr>
+          <tr>
+            <td><strong>Can Yelekleri (100N / 150N)</strong></td>
+            <td>Orta ve baş oturma bölmeleri altı / sırtlık yuvaları • 3–4 Adet</td>
+            <td>Mürettebatın saniyeler içinde erişebileceği kuru bölmelerde, ağırlık merkezini yükseltmeyecek şekilde farş seviyesi üzerinde depolanır.</td>
+          </tr>
+          <tr>
+            <td><strong>At Nalı Can Simidi &amp; Yangın Tüpü</strong></td>
+            <td>Sancak/iskele iç borda braketi ve pruva altı kuru dolap</td>
+            <td>9.9 HP benzinli motor ve harici yakıt tankı nedeniyle 1 kg ABC kuru kimyevi tozlu yangın söndürücü, yüzer el feneri ve sesli ikaz düdüğü standart güvenlik paketine dahildir.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>2. Gövde Formu, Farş ve Dalga Güvenliği Özeti</h2>
+      <ul>
+        <li><strong>Geometrik Temel:</strong> 2,4 m boy, 1,2 m en, 60 mm sandviç/çift cidarlı kabuk kalınlığı, dikey kıç aynası, 48,19° (<em>131/e</em>) açıyla yükselen kuru parabolik pruva ve 27,32° (<em>100×(4/π−1)</em>) en kesit kavisi.</li>
+        <li><strong>Su Altı Oranları:</strong> 300 kg nominal deplasmanda dış kabuk ıslak alanı toplam dış alanın ~1/7'si, iç projeksiyon alanının ~1/6'sı düzeyindedir.</li>
+        <li><strong>Sintine &amp; Dalga Koruması:</strong> İç omurgadan 12 cm yukarıdaki ahşap farş tahtaları ayak zeminini kuru tutar; dalga aşması durumunda sintine pompası ve kıç tahliye tapası suyu dışarı tahliye eder.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+
+const state = {
+  baseLoad: 260,
+  motorMounted: true,
+  throttle: 0,
+  rowing: false,
+  showOars: true,
+  vestCount: 3,
+  showSafety: true,
+  freeboard: 18,
+  trim: 0,
+  heel: 0,
+  slice: 0,
+  farsH: 12,
+  bilgeLiters: 0,
+  pumpOn: false,
+  waveH: 0.12,
+  waveT: 2.6,
+  wavePlaying: true,
+  waveTime: 0,
+  showFars: true,
+  bulkheads: true,
+  innerVol: true,
+  rotY: -0.72,
+  rotX: 0.40,
+  zoom: 190
+};
+
+const els = {
+  throttle: document.getElementById('inpThrottle'),
+  load: document.getElementById('inpLoad'),
+  vests: document.getElementById('inpVests'),
+  waveH: document.getElementById('inpWaveH'),
+  waveT: document.getElementById('inpWaveT'),
+  farsH: document.getElementById('inpFarsH'),
+  bilge: document.getElementById('inpBilge'),
+  freeboard: document.getElementById('inpFreeboard'),
+  trim: document.getElementById('inpTrim'),
+  heel: document.getElementById('inpHeel'),
+  slice: document.getElementById('inpSlice'),
+  showOars: document.getElementById('chkShowOars'),
+  safetyGear: document.getElementById('chkSafetyGear'),
+  showFars: document.getElementById('chkFars'),
+  bulkheads: document.getElementById('chkBulkheads'),
+  innerVol: document.getElementById('chkInnerVol')
+};
+
+function bindControls() {
+  els.throttle.oninput = e => { state.throttle = +e.target.value; updateLabels(); };
+  els.load.oninput = e => { state.baseLoad = +e.target.value; updateLabels(); };
+  els.vests.oninput = e => { state.vestCount = +e.target.value; updateLabels(); };
+  els.waveH.oninput = e => { state.waveH = +e.target.value; updateLabels(); };
+  els.waveT.oninput = e => { state.waveT = +e.target.value; updateLabels(); };
+  els.farsH.oninput = e => { state.farsH = +e.target.value; updateLabels(); };
+  els.bilge.oninput = e => { state.bilgeLiters = +e.target.value; updateLabels(); };
+  els.freeboard.oninput = e => { state.freeboard = +e.target.value; updateLabels(); };
+  els.trim.oninput = e => { state.trim = +e.target.value; updateLabels(); };
+  els.heel.oninput = e => { state.heel = +e.target.value; updateLabels(); };
+  els.slice.oninput = e => { state.slice = +e.target.value; updateLabels(); };
+  els.showOars.onchange = e => { state.showOars = e.target.checked; };
+  els.safetyGear.onchange = e => { state.showSafety = e.target.checked; };
+  els.showFars.onchange = e => { state.showFars = e.target.checked; };
+  els.bulkheads.onchange = e => { state.bulkheads = e.target.checked; };
+  els.innerVol.onchange = e => { state.innerVol = e.target.checked; };
+}
+
+function toggleMotor() {
+  state.motorMounted = !state.motorMounted;
+  const btn = document.getElementById('btnMotor');
+  btn.textContent = state.motorMounted ? '9.9 HP Motor: TAKILI (+38 kg)' : '9.9 HP Motor: SÖKÜLÜ (0 kg)';
+  btn.className = state.motorMounted ? 'active-green' : 'secondary';
+  if (!state.motorMounted) { state.throttle = 0; els.throttle.value = 0; }
+  updateLabels();
+}
+
+function toggleOars() {
+  state.rowing = !state.rowing;
+  if (state.rowing) { state.showOars = true; els.showOars.checked = true; }
+  const btn = document.getElementById('btnOars');
+  btn.textContent = state.rowing ? 'Kürek Çekme: AKTİF' : 'Kürek Çekme: KAPALI';
+  btn.className = state.rowing ? 'active-green' : 'secondary';
+}
+
+function toggleWave() {
+  state.wavePlaying = !state.wavePlaying;
+  const btn = document.getElementById('btnWavePlay');
+  btn.textContent = state.wavePlaying ? 'Dalga: AÇIK' : 'Dalga: DURAKLATILDI';
+  btn.className = state.wavePlaying ? '' : 'secondary';
+}
+
+function togglePump() {
+  state.pumpOn = !state.pumpOn;
+  const btn = document.getElementById('btnPump');
+  btn.textContent = state.pumpOn ? 'Sintine Pompası: AKTİF' : 'Sintine Pompası: KAPALI';
+  btn.className = state.pumpOn ? 'active-green' : 'secondary';
+}
+
+function resetParams() {
+  state.baseLoad = 260; els.load.value = 260;
+  state.motorMounted = true;
+  document.getElementById('btnMotor').textContent = '9.9 HP Motor: TAKILI (+38 kg)';
+  document.getElementById('btnMotor').className = 'active-green';
+  state.throttle = 0; els.throttle.value = 0;
+  state.rowing = false;
+  document.getElementById('btnOars').textContent = 'Kürek Çekme: KAPALI';
+  document.getElementById('btnOars').className = 'secondary';
+  state.vestCount = 3; els.vests.value = 3;
+  state.freeboard = 18; els.freeboard.value = 18;
+  state.trim = 0; els.trim.value = 0;
+  state.heel = 0; els.heel.value = 0;
+  state.slice = 0; els.slice.value = 0;
+  state.farsH = 12; els.farsH.value = 12;
+  state.bilgeLiters = 0; els.bilge.value = 0;
+  state.waveH = 0.12; els.waveH.value = 0.12;
+  state.waveT = 2.6; els.waveT.value = 2.6;
+  state.pumpOn = false;
+  document.getElementById('btnPump').textContent = 'Sintine Pompası: KAPALI';
+  document.getElementById('btnPump').className = 'secondary';
+  state.rotY = -0.72; state.rotX = 0.40; state.zoom = 190;
+  updateLabels();
+}
+
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('mouseup', () => dragging = false);
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  state.rotY += (e.clientX - lastX) * 0.008;
+  state.rotX = Math.max(-1.2, Math.min(1.4, state.rotX + (e.clientY - lastY) * 0.008));
+  lastX = e.clientX; lastY = e.clientY;
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  state.zoom = Math.max(90, Math.min(430, state.zoom - e.deltaY * 0.15));
+}, { passive: false });
+
+function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * window.devicePixelRatio;
+  canvas.height = rect.height * window.devicePixelRatio;
+  ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+}
+window.addEventListener('resize', resize);
+
+// Gövde geometrisi (L=2.4m, B=1.2m, t=0.06m)
+function hullHalfBeam(u) {
+  if (u < 0.35) return 0.60;
+  const t = (u - 0.35) / 0.65;
+  return 0.60 * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.15)));
+}
+
+function hullKeelZ(u) {
+  const bowRiseAngle = (131 / Math.E) * Math.PI / 180;
+  if (u < 0.45) return 0;
+  const t = (u - 0.45) / 0.55;
+  return 0.34 * Math.pow(t, 2.2) * Math.tan(bowRiseAngle) * 0.65;
+}
+
+function hullBaseHeight(u) {
+  const secAngle = (100 * (4 / Math.PI - 1)) * Math.PI / 180;
+  return 0.36 + 0.14 * Math.pow(u, 2) * Math.tan(secAngle);
+}
+
+function getSectionPoints(u, isInner, extraFb) {
+  const hbRaw = hullHalfBeam(u);
+  const kzRaw = hullKeelZ(u);
+  const bhRaw = hullBaseHeight(u) + extraFb;
+  const thick = isInner ? 0.06 : 0;
+
+  const hb = Math.max(0.01, hbRaw - thick);
+  const kz = kzRaw + thick;
+  const bh = Math.max(kz + 0.03, bhRaw);
+
+  const pts = [];
+  const steps = 14;
+  for (let i = -steps; i <= steps; i++) {
+    const s = i / steps;
+    const y = s * hb;
+    const zCurve = kz + (bhRaw - kzRaw) * (s * s);
+    const z = Math.min(bh, Math.max(kz, zCurve + (isInner ? thick * 0.4 : 0)));
+    pts.push({ x: -1.2 + u * 2.4, y, z });
+  }
+  return pts;
+}
+
+function getWaveElevation(x, y, t) {
+  if (state.waveH <= 0.001) return 0;
+  const amp = state.waveH * 0.5;
+  const omega = (2 * Math.PI) / state.waveT;
+  const k = (omega * omega) / 9.81;
+  const speedShift = (state.motorMounted ? (state.throttle / 100) * 3.8 : 0) + (state.rowing ? 1.1 : 0);
+  const primary = amp * Math.sin(k * x - (omega + speedShift) * t);
+  const cross = amp * 0.22 * Math.cos(k * 0.7 * y - omega * 0.85 * t);
+  return primary + cross;
+}
+
+function project(p, trimRad, heelRad, heaveZ) {
+  let x = p.x;
+  let y = p.y;
+  let z = p.z - heaveZ;
+
+  // Heel
+  const y1 = y * Math.cos(heelRad) - z * Math.sin(heelRad);
+  const z1 = y * Math.sin(heelRad) + z * Math.cos(heelRad);
+
+  // Trim
+  const x2 = x * Math.cos(trimRad) + z1 * Math.sin(trimRad);
+  const z2 = -x * Math.sin(trimRad) + z1 * Math.cos(trimRad);
+
+  // Kamera dönüşü
+  const cx = x2 * Math.cos(state.rotY) - y1 * Math.sin(state.rotY);
+  const cy = x2 * Math.sin(state.rotY) + y1 * Math.cos(state.rotY);
+
+  const sy = cy * Math.cos(state.rotX) - z2 * Math.sin(state.rotX);
+  const sz = cy * Math.sin(state.rotX) + z2 * Math.cos(state.rotX);
+
+  const w = canvas.width / window.devicePixelRatio;
+  const h = canvas.height / window.devicePixelRatio;
+
+  return {
+    px: w * 0.5 + cx * state.zoom,
+    py: h * 0.55 - sz * state.zoom,
+    worldX: x2,
+    worldY: y1,
+    worldZ: z2
+  };
+}
+
+function drawBox3D(cx, cy, cz, dx, dy, dz, fill, stroke, trimRad, heelRad, heaveDraft) {
+  const hx = dx * 0.5, hy = dy * 0.5, hz = dz * 0.5;
+  const corners = [
+    { x: cx - hx, y: cy - hy, z: cz - hz },
+    { x: cx + hx, y: cy - hy, z: cz - hz },
+    { x: cx + hx, y: cy + hy, z: cz - hz },
+    { x: cx - hx, y: cy + hy, z: cz - hz },
+    { x: cx - hx, y: cy - hy, z: cz + hz },
+    { x: cx + hx, y: cy - hy, z: cz + hz },
+    { x: cx + hx, y: cy + hy, z: cz + hz },
+    { x: cx - hx, y: cy + hy, z: cz + hz }
+  ].map(pt => project(pt, trimRad, heelRad, heaveDraft));
+
+  const faces = [
+    [0, 1, 2, 3],
+    [4, 5, 6, 7],
+    [0, 1, 5, 4],
+    [2, 3, 7, 6],
+    [1, 2, 6, 5],
+    [0, 3, 7, 4]
+  ];
+
+  faces.forEach(f => {
+    ctx.beginPath();
+    ctx.moveTo(corners[f[0]].px, corners[f[0]].py);
+    ctx.lineTo(corners[f[1]].px, corners[f[1]].py);
+    ctx.lineTo(corners[f[2]].px, corners[f[2]].py);
+    ctx.lineTo(corners[f[3]].px, corners[f[3]].py);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+}
+
+function updateLabels() {
+  const motorKg = state.motorMounted ? 38 : 0;
+  const gearKg = state.vestCount * 1.2 + (state.showSafety ? 4.5 : 0);
+  const totalMass = state.baseLoad + motorKg + gearKg + state.bilgeLiters * 1.025;
+
+  document.getElementById('lblThrottle').textContent = state.motorMounted
+    ? `%${state.throttle} (${(state.throttle * 0.145).toFixed(1)} knot)`
+    : 'Motor Yok';
+  document.getElementById('lblLoad').textContent = `${Math.round(totalMass)} kg`;
+  document.getElementById('lblVests').textContent = `${state.vestCount} Adet`;
+  document.getElementById('lblWave').textContent = `${state.waveH.toFixed(2)} m / ${state.waveT.toFixed(1)} sn`;
+  document.getElementById('lblBilge').textContent = `${state.farsH} cm / ${state.bilgeLiters.toFixed(1)} L`;
+  document.getElementById('lblFreeboard').textContent = `+${state.freeboard} cm`;
+  document.getElementById('lblAngles').textContent = `${state.trim.toFixed(1)}° / ${state.heel.toFixed(0)}°`;
+  document.getElementById('lblSlice').textContent = state.slice === 0 ? 'Tam Gövde' : `%${state.slice} Kesit`;
+}
+
+let lastFrame = performance.now();
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+
+  if (state.wavePlaying || state.rowing || (state.motorMounted && state.throttle > 0)) {
+    state.waveTime += dt;
+  }
+
+  if (state.pumpOn && state.bilgeLiters > 0) {
+    state.bilgeLiters = Math.max(0, state.bilgeLiters - 18 * dt);
+    els.bilge.value = state.bilgeLiters;
+  }
+
+  render(dt);
+  updateLabels();
+  requestAnimationFrame(loop);
+}
+
+function render(dt) {
+  const w = canvas.width / window.devicePixelRatio;
+  const h = canvas.height / window.devicePixelRatio;
+  ctx.clearRect(0, 0, w, h);
+
+  const extraFb = state.freeboard / 100;
+  const motorKg = state.motorMounted ? 38 : 0;
+  const gearKg = state.vestCount * 1.2 + (state.showSafety ? 4.5 : 0);
+  const totalMass = state.baseLoad + motorKg + gearKg + state.bilgeLiters * 1.025;
+  const staticDraft = 0.06 + (totalMass / 300) * 0.135;
+
+  // Dalga kaynaklı dinamik hareketler
+  const wStern = getWaveElevation(-1.1, 0, state.waveTime);
+  const wMid = getWaveElevation(0, 0, state.waveTime);
+  const wBow = getWaveElevation(1.1, 0, state.waveTime);
+  const wPort = getWaveElevation(0, -0.55, state.waveTime);
+  const wStbd = getWaveElevation(0, 0.55, state.waveTime);
+
+  const waveSlopePitch = Math.atan2(wBow - wStern, 2.2) * (180 / Math.PI) * 0.72;
+  const waveSlopeRoll = Math.atan2(wStbd - wPort, 1.1) * (180 / Math.PI) * 0.65;
+  const freeSurfaceRoll = (state.bilgeLiters / 140) * 6.5 * Math.sin(state.waveTime * 2.1);
+
+  // 9.9 HP motor ağırlığı (-2.2° kıç batıklığı) ve gaz verildiğinde pruva kalkışı (+4.8°'ye kadar)
+  const motorWeightTrim = state.motorMounted ? -2.2 : 0;
+  const thrustBowLift = state.motorMounted ? (state.throttle / 100) * 5.2 : 0;
+
+  const effTrimDeg = state.trim + motorWeightTrim + thrustBowLift - waveSlopePitch;
+  const effHeelDeg = state.heel + waveSlopeRoll + freeSurfaceRoll;
+  const trimRad = (effTrimDeg * Math.PI) / 180;
+  const heelRad = (effHeelDeg * Math.PI) / 180;
+  const heaveDraft = staticDraft - wMid * 0.78;
+
+  // Deniz yüzeyi ızgarası
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+  ctx.lineWidth = 1;
+  for (let gx = -1.8; gx <= 1.8; gx += 0.25) {
+    ctx.beginPath();
+    for (let gy = -1.3; gy <= 1.3; gy += 0.2) {
+      const wz = getWaveElevation(gx, gy, state.waveTime);
+      const pr = project({ x: gx, y: gy, z: wz }, 0, 0, 0);
+      if (gy === -1.3) ctx.moveTo(pr.px, pr.py);
+      else ctx.lineTo(pr.px, pr.py);
+    }
+    ctx.stroke();
+  }
+  for (let gy = -1.3; gy <= 1.3; gy += 0.3) {
+    ctx.beginPath();
+    for (let gx = -1.8; gx <= 1.8; gx += 0.2) {
+      const wz = getWaveElevation(gx, gy, state.waveTime);
+      const pr = project({ x: gx, y: gy, z: wz }, 0, 0, 0);
+      if (gx === -1.8) ctx.moveTo(pr.px, pr.py);
+      else ctx.lineTo(pr.px, pr.py);
+    }
+    ctx.stroke();
+  }
+
+  const maxU = 1 - (state.slice / 100) * 0.85;
+  const uSteps = 26;
+  const outerSections = [];
+  const innerSections = [];
+
+  for (let i = 0; i <= uSteps; i++) {
+    const u = (i / uSteps) * maxU;
+    outerSections.push(getSectionPoints(u, false, extraFb));
+    innerSections.push(getSectionPoints(u, true, extraFb));
+  }
+
+  let minFreeboardMargin = 999;
+
+  // Dış kabuk & ıslak alan
+  for (let i = 0; i < uSteps; i++) {
+    const s1 = outerSections[i];
+    const s2 = outerSections[i + 1];
+    for (let j = 0; j < s1.length - 1; j++) {
+      const p1 = project(s1[j], trimRad, heelRad, heaveDraft);
+      const p2 = project(s2[j], trimRad, heelRad, heaveDraft);
+      const p3 = project(s2[j + 1], trimRad, heelRad, heaveDraft);
+      const p4 = project(s1[j + 1], trimRad, heelRad, heaveDraft);
+
+      const avgX = (p1.worldX + p2.worldX + p3.worldX + p4.worldX) * 0.25;
+      const avgY = (p1.worldY + p2.worldY + p3.worldY + p4.worldY) * 0.25;
+      const avgZ = (p1.worldZ + p2.worldZ + p3.worldZ + p4.worldZ) * 0.25;
+      const localWaveZ = getWaveElevation(avgX, avgY, state.waveTime);
+      const isWet = avgZ < localWaveZ;
+
+      ctx.beginPath();
+      ctx.moveTo(p1.px, p1.py);
+      ctx.lineTo(p2.px, p2.py);
+      ctx.lineTo(p3.px, p3.py);
+      ctx.lineTo(p4.px, p4.py);
+      ctx.closePath();
+
+      if (isWet) {
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.44)';
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.36)';
+      } else {
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.14)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+      }
+      ctx.lineWidth = 0.8;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    [s1[0], s1[s1.length - 1]].forEach(edgePt => {
+      const pr = project(edgePt, trimRad, heelRad, heaveDraft);
+      const localWaveZ = getWaveElevation(pr.worldX, pr.worldY, state.waveTime);
+      minFreeboardMargin = Math.min(minFreeboardMargin, pr.worldZ - localWaveZ);
+    });
+  }
+
+  // Dalga aşması varsa sintineye su girişi
+  if (state.wavePlaying && minFreeboardMargin < 0 && state.bilgeLiters < 140) {
+    const ingressRate = Math.min(28, Math.abs(minFreeboardMargin) * 140);
+    state.bilgeLiters = Math.min(140, state.bilgeLiters + ingressRate * dt);
+    els.bilge.value = state.bilgeLiters;
+  }
+
+  // Sintine suyu seviyesi
+  const bilgeDepthM = (state.bilgeLiters / 140) * 0.21;
+  if (state.bilgeLiters > 0.5) {
+    const waterZLocal = 0.06 + bilgeDepthM;
+    for (let i = 0; i < uSteps; i++) {
+      const u1 = (i / uSteps) * maxU;
+      const u2 = ((i + 1) / uSteps) * maxU;
+      const kz1 = hullKeelZ(u1) + 0.06;
+      const kz2 = hullKeelZ(u2) + 0.06;
+      if (waterZLocal <= kz1 && waterZLocal <= kz2) continue;
+
+      const hw1 = Math.max(0.02, (hullHalfBeam(u1) - 0.06) * Math.sqrt(Math.min(1, Math.max(0, (waterZLocal - kz1) / 0.32))));
+      const hw2 = Math.max(0.02, (hullHalfBeam(u2) - 0.06) * Math.sqrt(Math.min(1, Math.max(0, (waterZLocal - kz2) / 0.32))));
+
+      const x1 = -1.2 + u1 * 2.4;
+      const x2 = -1.2 + u2 * 2.4;
+
+      const p1 = project({ x: x1, y: -hw1, z: waterZLocal }, trimRad, heelRad, heaveDraft);
+      const p2 = project({ x: x2, y: -hw2, z: waterZLocal }, trimRad, heelRad, heaveDraft);
+      const p3 = project({ x: x2, y: hw2, z: waterZLocal }, trimRad, heelRad, heaveDraft);
+      const p4 = project({ x: x1, y: hw1, z: waterZLocal }, trimRad, heelRad, heaveDraft);
+
+      ctx.beginPath();
+      ctx.moveTo(p1.px, p1.py);
+      ctx.lineTo(p2.px, p2.py);
+      ctx.lineTo(p3.px, p3.py);
+      ctx.lineTo(p4.px, p4.py);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.52)';
+      ctx.fill();
+    }
+  }
+
+  // Farş Tahtaları
+  const farsZ = 0.06 + state.farsH / 100;
+  if (state.showFars) {
+    const uStart = 0.06;
+    const uEnd = Math.min(maxU, 0.72);
+    if (uEnd > uStart) {
+      const plankCount = 7;
+      for (let p = 0; p < plankCount; p++) {
+        const u1 = uStart + (uEnd - uStart) * (p / plankCount + 0.01);
+        const u2 = uStart + (uEnd - uStart) * ((p + 1) / plankCount - 0.01);
+        const uMid = (u1 + u2) * 0.5;
+        const kz = hullKeelZ(uMid) + 0.06;
+        if (farsZ <= kz + 0.01) continue;
+
+        const hw = Math.max(0.08, (hullHalfBeam(uMid) - 0.07) * Math.sqrt(Math.min(1, (farsZ - kz) / 0.34)));
+        const x1 = -1.2 + u1 * 2.4;
+        const x2 = -1.2 + u2 * 2.4;
+
+        const pt1 = project({ x: x1, y: -hw, z: farsZ }, trimRad, heelRad, heaveDraft);
+        const pt2 = project({ x: x2, y: -hw, z: farsZ }, trimRad, heelRad, heaveDraft);
+        const pt3 = project({ x: x2, y: hw, z: farsZ }, trimRad, heelRad, heaveDraft);
+        const pt4 = project({ x: x1, y: hw, z: farsZ }, trimRad, heelRad, heaveDraft);
+
+        ctx.beginPath();
+        ctx.moveTo(pt1.px, pt1.py);
+        ctx.lineTo(pt2.px, pt2.py);
+        ctx.lineTo(pt3.px, pt3.py);
+        ctx.lineTo(pt4.px, pt4.py);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.65)';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Yapısal bölmeler & oturma bankları
+  if (state.bulkheads) {
+    [0.18, 0.52, 0.76].forEach(uPos => {
+      if (uPos > maxU) return;
+      const inSec = getSectionPoints(uPos, true, extraFb);
+      ctx.beginPath();
+      inSec.forEach((pt, idx) => {
+        const pr = project(pt, trimRad, heelRad, heaveDraft);
+        if (idx === 0) ctx.moveTo(pr.px, pr.py);
+        else ctx.lineTo(pr.px, pr.py);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    });
+  }
+
+  // CAN YELEKLERİ & GÜVENLİK EKİPMANI YERLEŞİMİ
+  if (state.showSafety) {
+    // Can yelekleri (oturma bölmeleri üzerinde turuncu SOLAS yelek blokları)
+    const vestCoords = [
+      { x: -0.75, y: -0.25, z: farsZ + 0.14 },
+      { x: -0.75, y: 0.25, z: farsZ + 0.14 },
+      { x: 0.05, y: -0.26, z: farsZ + 0.14 },
+      { x: 0.05, y: 0.26, z: farsZ + 0.14 }
+    ];
+    for (let i = 0; i < state.vestCount; i++) {
+      const vc = vestCoords[i];
+      if ((vc.x + 1.2) / 2.4 <= maxU) {
+        drawBox3D(vc.x, vc.y, vc.z, 0.26, 0.22, 0.08, 'rgba(249, 115, 22, 0.85)', '#fed7aa', trimRad, heelRad, heaveDraft);
+      }
+    }
+
+    // Sancak iç bordada at nalı can simidi
+    if (0.55 <= maxU) {
+      const ringCenter = project({ x: 0.12, y: 0.51, z: 0.30 + extraFb * 0.5 }, trimRad, heelRad, heaveDraft);
+      ctx.beginPath();
+      ctx.arc(ringCenter.px, ringCenter.py, 11, 0, Math.PI * 2);
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+    }
+
+    // Kıç bölmede 1 kg yangın söndürme tüpü (kırmızı silindirik kutu)
+    if (0.14 <= maxU) {
+      drawBox3D(-0.88, 0.42, farsZ + 0.13, 0.10, 0.10, 0.24, 'rgba(239, 68, 68, 0.9)', '#fecaca', trimRad, heelRad, heaveDraft);
+    }
+  }
+
+  // 9.9 HP KIÇTAN TAKMA MOTOR (Dikey kıç aynası x = -1.20 m)
+  if (state.motorMounted) {
+    const transomTopZ = 0.36 + extraFb;
+    // Motor üst kapağı (cowling)
+    drawBox3D(-1.34, 0, transomTopZ + 0.16, 0.34, 0.24, 0.26, 'rgba(30, 41, 59, 0.95)', '#94a3b8', trimRad, heelRad, heaveDraft);
+    // Motor şaftı ve kuyruk (kısa şaft 15")
+    drawBox3D(-1.28, 0, transomTopZ - 0.18, 0.12, 0.08, 0.44, 'rgba(51, 65, 85, 0.95)', '#cbd5e1', trimRad, heelRad, heaveDraft);
+    // Yeke kolu (tiller handle - tekne içine uzanan kontrol kolu)
+    const tillerBase = project({ x: -1.20, y: 0.06, z: transomTopZ + 0.08 }, trimRad, heelRad, heaveDraft);
+    const tillerTip = project({ x: -0.78, y: 0.14, z: transomTopZ + 0.14 }, trimRad, heelRad, heaveDraft);
+    ctx.beginPath();
+    ctx.moveTo(tillerBase.px, tillerBase.py);
+    ctx.lineTo(tillerTip.px, tillerTip.py);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Gaz açıksa pervane dümen suyu / köpük izi
+    if (state.throttle > 0) {
+      const propPt = project({ x: -1.32, y: 0, z: transomTopZ - 0.38 }, trimRad, heelRad, heaveDraft);
+      const wakeEnd = project({ x: -1.32 - (state.throttle / 100) * 0.95, y: 0, z: transomTopZ - 0.36 }, trimRad, heelRad, heaveDraft);
+      ctx.beginPath();
+      ctx.moveTo(propPt.px, propPt.py);
+      ctx.lineTo(wakeEnd.px, wakeEnd.py);
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.78)';
+      ctx.lineWidth = 3 + (state.throttle / 100) * 5;
+      ctx.stroke();
+    }
+  }
+
+  // ÇİFT KÜREK & ISKARMOZ TERTİBATI (x = -0.05 m küpeşte hattı)
+  if (state.showOars && 0.48 <= maxU) {
+    const gunwaleZ = 0.36 + extraFb;
+    const strokeAngle = state.rowing ? Math.sin(state.waveTime * 3.4) * 0.45 : 0;
+    const dipZ = state.rowing ? Math.cos(state.waveTime * 3.4) * 0.16 : 0;
+
+    [-1, 1].forEach(side => {
+      // Iskarmoz pimi
+      const lockPt = project({ x: -0.05, y: side * 0.60, z: gunwaleZ + 0.03 }, trimRad, heelRad, heaveDraft);
+      ctx.beginPath();
+      ctx.arc(lockPt.px, lockPt.py, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+
+      // Kürek tutamağı (içeride) -> Kürek palası (dışarıda)
+      const grip = {
+        x: -0.05 + Math.sin(strokeAngle) * 0.22,
+        y: side * 0.16,
+        z: gunwaleZ + 0.08 - dipZ * 0.4
+      };
+      const blade = {
+        x: -0.05 - Math.sin(strokeAngle) * 0.58,
+        y: side * 1.48,
+        z: state.rowing ? (gunwaleZ - 0.24 + dipZ) : (gunwaleZ - 0.04)
+      };
+
+      const pGrip = project(grip, trimRad, heelRad, heaveDraft);
+      const pBlade = project(blade, trimRad, heelRad, heaveDraft);
+
+      ctx.beginPath();
+      ctx.moveTo(pGrip.px, pGrip.py);
+      ctx.lineTo(pBlade.px, pBlade.py);
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      // Kürek palası ucu
+      ctx.beginPath();
+      ctx.arc(pBlade.px, pBlade.py, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ca8a04';
+      ctx.fill();
+    });
+  }
+
+  // Sintine pompası su çıkışı
+  if (state.pumpOn && state.bilgeLiters > 0.5) {
+    const outStart = project({ x: -1.15, y: 0.56, z: 0.34 + extraFb * 0.7 }, trimRad, heelRad, heaveDraft);
+    const outEnd = project({ x: -1.22, y: 0.85, z: 0.22 }, trimRad, heelRad, heaveDraft);
+    ctx.beginPath();
+    ctx.moveTo(outStart.px, outStart.py);
+    ctx.quadraticCurveTo((outStart.px + outEnd.px) * 0.5, outStart.py - 12, outEnd.px, outEnd.py);
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+
+  // 60 mm Kabuk kesiti
+  if (state.innerVol) {
+    const lastOut = outerSections[uSteps];
+    const lastIn = innerSections[uSteps];
+    ctx.beginPath();
+    lastOut.forEach((pt, idx) => {
+      const pr = project(pt, trimRad, heelRad, heaveDraft);
+      if (idx === 0) ctx.moveTo(pr.px, pr.py);
+      else ctx.lineTo(pr.px, pr.py);
+    });
+    for (let idx = lastIn.length - 1; idx >= 0; idx--) {
+      const pr = project(lastIn[idx], trimRad, heelRad, heaveDraft);
+      ctx.lineTo(pr.px, pr.py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.52)';
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // Küpeşte üst çizgisi
+  [0, outerSections[0].length - 1].forEach(edgeIdx => {
+    ctx.beginPath();
+    for (let i = 0; i <= uSteps; i++) {
+      const pr = project(outerSections[i][edgeIdx], trimRad, heelRad, heaveDraft);
+      if (i === 0) ctx.moveTo(pr.px, pr.py);
+      else ctx.lineTo(pr.px, pr.py);
+    }
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  });
+
+  // HUD Bilgileri
+  const speedKnot = state.motorMounted ? (state.throttle * 0.145) : (state.rowing ? 2.8 : 0);
+  let statusHtml = `<span class="status-ok">GÜVENLİ (Dalga Payı: ${(minFreeboardMargin * 100).toFixed(1)} cm)</span>`;
+  if (state.bilgeLiters >= 135 || minFreeboardMargin < -0.05) {
+    statusHtml = `<span class="status-danger">BATMA TEHLİKESİ! Pompayı açın / Fribordu artırın.</span>`;
+  } else if (minFreeboardMargin <= 0) {
+    statusHtml = `<span class="status-warn">DALGA SUYU GİRİYOR! Sintine yükseliyor.</span>`;
+  }
+
+  document.getElementById('hudBox').innerHTML = `
+    <div><strong>Durum:</strong> ${statusHtml}</div>
+    <div><strong>Toplam Ağırlık / Su Çekimi:</strong> ${Math.round(totalMass)} kg • ${(staticDraft * 100).toFixed(1)} cm</div>
+    <div><strong>Tahrik &amp; Hız:</strong> ${state.motorMounted ? '9.9 HP (%' + state.throttle + ')' : 'Motorsuz'} ${state.rowing ? '+ Kürek' : ''} • <strong>${speedKnot.toFixed(1)} knot</strong></div>
+    <div><strong>Dinamik Trim / Yatış / Sintine:</strong> ${effTrimDeg.toFixed(1)}° / ${effHeelDeg.toFixed(1)}° • ${state.bilgeLiters.toFixed(1)} L</div>
+  `;
+}
+
+bindControls();
+resize();
+updateLabels();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
